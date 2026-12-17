@@ -10,7 +10,9 @@ Drop in your own ROM, edit any line of dialogue in any of the seven languages, a
 a patched cartridge image. It runs entirely in the browser: no upload, no server, no analytics.
 
 There is also an in-browser player at [`/play`](https://internado.tyleremdur.com/play), so you
-can run a patched build without leaving the page. Controls: **WASD** to move, **E** to interact, **Q** to go back,
+can run a patched build without leaving the page. Want to change the game? Start with [MODDING.md](MODDING.md).
+
+Controls: **WASD** to move, **E** to interact, **Q** to go back,
 **Enter** for the menu. Press **?** in the player for the full list.
 
 > This repository contains **no game data**. No ROM, no extracted assets, no copyrighted
