@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play &mdash; Laguna Negra</title>
+<meta name="description" content="Play El Internado: Laguna Negra in your browser. You supply your own ROM; it never leaves your machine.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127918;</text></svg>">
+</head>
+<body class="play-page">
+
+<header class="playbar">
+  <div class="wrap playbar-inner">
+    <a class="back" href="/">&larr; Mod toolkit</a>
+    <p class="playing" id="playing"></p>
+    <button id="forget" class="ghost" hidden>Forget my ROM</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="picker" class="panel">
+    <h1 class="play-title">Play in your browser</h1>
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose or drop a ROM file">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="m9 8 7 4-7 4V8Z" fill="currentColor"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      <p class="dz-title">Drop your <code>.nds</code> file here</p>
+      <p class="dz-note">or click to browse &mdash; you only do this once per device</p>
+      <input type="file" id="romfile" accept=".nds" hidden>
+    </div>
+    <p id="status" class="status">Waiting for a ROM.</p>
+    <p class="privacy">
+      The game runs entirely inside this tab. Your ROM is stored in your own browser
+      and is never uploaded &mdash; this site has no server to upload it to. Share the
+      link with friends and each of them supplies their own copy.
+    </p>
+  </section>
+
+  <section id="stage" class="stage" hidden>
+    <div id="game"></div>
+    <p class="hint">
+      <strong>Click the game once to take the stylus.</strong> Your mouse then becomes the
+      DS touchscreen &mdash; move to aim, click to tap. Press <kbd>Esc</kbd> to let the
+      cursor go again.
+    </p>
+    <p class="hint">
+      Arrow keys move, <kbd>X</kbd>&nbsp;/&nbsp;<kbd>Z</kbd> are A&nbsp;/&nbsp;B,
+      <kbd>Enter</kbd> is Start. Save states, save-file export and screen recording are in the
+      emulator's own menu along the bottom.
+    </p>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p>
+    Emulation by <a href="https://emulatorjs.org">EmulatorJS</a>.
+    <a href="https://github.com/tyler-emdur/internado-mod-toolkit">Source</a>.
+    Not affiliated with Virgin Play, Antena&nbsp;3 or Nintendo. No game data is distributed here.
+  </p>
+</footer>
+
+<script type="module" src="js/play.js"></script>
+</body>
+</html>

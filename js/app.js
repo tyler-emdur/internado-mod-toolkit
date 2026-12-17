@@ -1,5 +1,6 @@
 import { parseRom, readFile, fileCapacity, patchFileInPlace } from './nds.js';
 import { parseLangDb, buildLangDb, measure, LANGUAGES } from './langdb.js';
+import { putRom } from './romstore.js';
 
 const EXPECTED_CODE = 'BOAP';
 const STORE_KEY = 'internado-edits-v1';
@@ -205,8 +206,9 @@ function updateBudget(db, path) {
 
 /* ------------------------------------------------------------- the output */
 
-function download() {
-  if (!state.bytes) return;
+/** Apply every pending edit to a fresh copy. Returns null and reports on failure. */
+function buildPatched() {
+  if (!state.bytes) return null;
   const out = state.bytes.slice();           // never mutate the loaded copy
   const problems = [];
   let patched = 0;
@@ -225,13 +227,19 @@ function download() {
 
   if (problems.length) {
     setStatus(`Could not build: ${problems.join(' | ')}`, 'error');
-    return;
+    return null;
   }
   if (patched === 0) {
     setStatus('No edits to apply yet.', 'warn');
-    return;
+    return null;
   }
+  return { out, patched };
+}
 
+function download() {
+  const built = buildPatched();
+  if (!built) return;
+  const { out, patched } = built;
   const name = state.romName.replace(/\.nds$/i, '') + ' (modded).nds';
   const url = URL.createObjectURL(new Blob([out], { type: 'application/octet-stream' }));
   const a = el('a');
@@ -240,6 +248,19 @@ function download() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
   setStatus(`Patched ${patched} file${patched === 1 ? '' : 's'} \u2192 ${name}`, 'ok');
+}
+
+/** Stash the patched build and hand off to the player. */
+async function playPatched() {
+  const built = buildPatched();
+  if (!built) return;
+  setStatus('Handing your build to the emulator\u2026');
+  try {
+    await putRom('patched', state.romName.replace(/\.nds$/i, '') + ' (modded).nds', built.out);
+    location.href = '/play?patched';
+  } catch (err) {
+    setStatus(`Could not hand it over: ${err.message}. Download it instead.`, 'error');
+  }
 }
 
 function exportEdits() {
@@ -288,6 +309,7 @@ function init() {
   $('#lang').addEventListener('change', (e) => { state.lang = e.target.value; renderSidebar(); renderTable(); });
   $('#search').addEventListener('input', renderTable);
   $('#download').addEventListener('click', download);
+  $('#play').addEventListener('click', playPatched);
   $('#export').addEventListener('click', exportEdits);
   $('#import').addEventListener('click', () => $('#patchfile').click());
   $('#patchfile').addEventListener('change', (e) => e.target.files[0] && importEdits(e.target.files[0]));

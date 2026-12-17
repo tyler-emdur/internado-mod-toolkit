@@ -147,3 +147,52 @@ definitions — hotspots, collision, placements. Not decoded.
 
 **`*_DIALOG.bin`** — 48 files, one per quest. Almost certainly the conversation
 trees that `StartDialog` walks, referencing language-table hashes. Not decoded.
+
+---
+
+# Running it in a browser
+
+`/play` embeds [EmulatorJS](https://emulatorjs.org) and feeds it a ROM the visitor
+supplies. Notes from getting it working, since several of these cost real time:
+
+**The core.** `EJS_core = 'nds'` picks melonDS, which is the most accurate — but
+EmulatorJS's build wants genuine `bios7.bin` / `bios9.bin` / `firmware.bin` dumps
+and renders a **white screen** without them. Those cannot be shipped. `desmume`
+boots the same ROM from a high-level BIOS, so that is the default here.
+
+**The file extension matters.** EmulatorJS names the file it writes into the
+core's virtual filesystem after `EJS_gameName`. Strip the `.nds` and the core
+cannot identify the format — another silent white screen. Keep the extension.
+
+**`EJS_startOnLoaded` is not enough.** Browsers will not start audio, and with it
+the core's main loop, until a real user gesture. Set automatically, the emulator
+reports `started: true`, `paused: false`, logs no errors, and renders nothing.
+Setting it to `false` and letting EmulatorJS draw its own Start button fixes it.
+
+**The canvas aspect ratio is load-bearing.** DS stacked output is 256×384 (2:3).
+Forcing any other ratio letterboxes the image *and* skews the touch mapping,
+because coordinates are computed against the canvas box rather than the visible
+picture.
+
+**Absolute vs relative stylus.** `desmume_pointer_type` defaults to `mouse`,
+which moves the stylus by *relative* deltas — you have to drag it around like a
+trackball. Setting it to `touch` produces no input at all on desktop, because the
+core then waits on `RETRO_DEVICE_POINTER` events that a mouse never generates.
+
+The fix is in `js/stylus.js`: tell EmulatorJS the device has a touchscreen (it
+checks `navigator.maxTouchPoints` *before* binding handlers), then translate real
+mouse events into real `TouchEvent`s at the same coordinates. Taps then land
+exactly where you click. Confirmed working — clicking a specific flag on the
+language screen selects that flag and no other.
+
+## Known unresolved
+
+The language-select screen **highlights** the flag you tap but will not commit
+the choice and move on. Confirmed on the `desmume` core: tapping, holding for
+1.5s, double-tapping and pressing A all highlight correctly and none advance.
+The core is otherwise healthy — it writes a 634-byte `.dsv` save, so the game is
+running and persisting state, not hung.
+
+Untested and worth trying next: the `melonds` core with real BIOS files supplied
+by the user, which would also settle whether this is a DeSmuME compatibility
+quirk or something about the game's input handling.

@@ -9,6 +9,11 @@ Internal cartridge title `BOARDING SCH`, game code `BOAP`.
 Drop in your own ROM, edit any line of dialogue in any of the seven languages, and download
 a patched cartridge image. It runs entirely in the browser: no upload, no server, no analytics.
 
+There is also an in-browser player at [`/play`](https://internado.tyleremdur.com/play), so you
+can run a patched build without leaving the page. **Partially working** — the game boots and
+renders, and the stylus is accurate, but the language-select screen does not yet accept a
+choice. See [docs/FORMATS.md](docs/FORMATS.md#known-unresolved).
+
 > This repository contains **no game data**. No ROM, no extracted assets, no copyrighted
 > material of any kind — only original tooling and documentation. You must supply your own copy.
 
@@ -50,8 +55,13 @@ so the header, file allocation table and every other file are left untouched.
 ## Status
 
 Working: text extraction and patching, in all seven languages, web and CLI.
+Verified by booting patched images on melonDS.
 
-Not yet: graphics, 3D, audio, the compiled Lua, and the `.cob` scene files.
+Partially working: the in-browser player. It boots the game and the absolute-stylus
+shim lands taps exactly where you click, but the language screen will not commit a
+selection, so you cannot reach gameplay yet.
+
+Not yet: graphics, 3D, audio, the compiled Lua, the `.cob` scene files, and netplay.
 See [docs/FORMATS.md](docs/FORMATS.md) for what is known about each.
 
 ## Licence
