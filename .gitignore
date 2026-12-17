@@ -1,0 +1,15 @@
+# Never commit game data
+*.nds
+*.sdat
+*.nsb*
+*.NC*
+*.NSCR
+*.luab
+
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vercel
+node_modules/
