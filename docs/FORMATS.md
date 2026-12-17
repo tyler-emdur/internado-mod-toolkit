@@ -185,7 +185,14 @@ mouse events into real `TouchEvent`s at the same coordinates. Taps then land
 exactly where you click. Confirmed working — clicking a specific flag on the
 language screen selects that flag and no other.
 
-## Known unresolved
+## What actually blocked input (solved)
+
+The game was never ignoring input. Automated test presses lasted about 1 ms, and
+the core reads input once per emulated frame (16.7 ms), so they fell between two
+reads. EmulatorJS forwarded them correctly every time. `js/keys.js` now owns the
+keyboard and holds every press for at least 70 ms, so even a very fast tap lands.
+
+## Known unresolved (superseded below)
 
 The language-select screen **highlights** the flag you tap but will not commit
 the choice and move on. Confirmed on the `desmume` core: tapping, holding for
@@ -196,3 +203,11 @@ running and persisting state, not hung.
 Untested and worth trying next: the `melonds` core with real BIOS files supplied
 by the user, which would also settle whether this is a DeSmuME compatibility
 quirk or something about the game's input handling.
+
+### Status after the keyboard rework
+
+The language screen, menus, intro and movement all work from the keyboard (A
+confirms the highlighted flag). The remaining stylus issue: one tap per session
+registers, later taps do not, with or without the touch spoof, with pointer lock
+off, and with the canvas pinned to its frame. Not yet explained. If a puzzle turns
+out to need the touchscreen, this is the thing to fix.

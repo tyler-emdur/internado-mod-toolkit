@@ -12,6 +12,10 @@ export function claimTouchSupport() {
   if (navigator.maxTouchPoints > 0) return false;   // a genuine touch device: leave it be
   try {
     Object.defineProperty(navigator, 'maxTouchPoints', { value: 1, configurable: true });
+    // Claiming touch support also makes EmulatorJS offer its on-screen gamepad, which
+    // is meaningless on a machine with a real keyboard. Mark the document so the
+    // stylesheet can hide it without hiding it on genuine touch devices.
+    document.documentElement.classList.add('stylus-shim');
     return true;
   } catch {
     return false;

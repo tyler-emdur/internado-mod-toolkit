@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play &mdash; Laguna Negra</title>
 <meta name="description" content="Play El Internado: Laguna Negra in your browser. You supply your own ROM; it never leaves your machine.">
 <link rel="stylesheet" href="styles.css">
@@ -11,14 +11,25 @@
 <body class="play-page">
 
 <header class="playbar">
-  <div class="wrap playbar-inner">
-    <a class="back" href="/">&larr; Mod toolkit</a>
-    <p class="playing" id="playing"></p>
-    <button id="forget" class="ghost" hidden>Forget my ROM</button>
+  <a class="back" href="/" title="Back to the mod toolkit">&larr;<span> Mod toolkit</span></a>
+  <p class="playing" id="playing"></p>
+  <div class="playbar-tools">
+    <button id="help" class="iconbtn" type="button" aria-pressed="false" title="Controls">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9a3 3 0 1 1 4 2.8c-.7.3-1.1 1-1.1 1.7v.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.1" fill="currentColor"/></svg>
+      <span class="sr">Controls</span>
+    </button>
+    <button id="fullscreen" class="iconbtn" type="button" hidden title="Fullscreen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="sr">Fullscreen</span>
+    </button>
+    <button id="forget" class="iconbtn" type="button" hidden title="Forget my ROM">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="sr">Forget my ROM</span>
+    </button>
   </div>
 </header>
 
-<main class="wrap">
+<main id="main">
 
   <section id="picker" class="panel">
     <h1 class="play-title">Play in your browser</h1>
@@ -38,27 +49,29 @@
 
   <section id="stage" class="stage" hidden>
     <div id="game"></div>
-    <p class="hint">
-      <strong>Click the game once to take the stylus.</strong> Your mouse then becomes the
-      DS touchscreen &mdash; move to aim, click to tap. Press <kbd>Esc</kbd> to let the
-      cursor go again.
-    </p>
-    <p class="hint">
-      Arrow keys move, <kbd>X</kbd>&nbsp;/&nbsp;<kbd>Z</kbd> are A&nbsp;/&nbsp;B,
-      <kbd>Enter</kbd> is Start. Save states, save-file export and screen recording are in the
-      emulator's own menu along the bottom.
+    <p id="hint" class="hint-pill" hidden>
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move
+      <span>&middot;</span> <kbd>E</kbd> interact
+      <span>&middot;</span> <kbd>Q</kbd> back
+      <span>&middot;</span> <kbd>Enter</kbd> menu
     </p>
   </section>
 
 </main>
 
-<footer class="wrap">
-  <p>
-    Emulation by <a href="https://emulatorjs.org">EmulatorJS</a>.
-    <a href="https://github.com/tyler-emdur/internado-mod-toolkit">Source</a>.
-    Not affiliated with Virgin Play, Antena&nbsp;3 or Nintendo. No game data is distributed here.
-  </p>
-</footer>
+<div id="controls" class="controls" hidden>
+  <dl>
+    <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move (arrow keys work too)</dd>
+    <dt><kbd>E</kbd> / <kbd>Space</kbd></dt><dd>Interact, talk, confirm</dd>
+    <dt><kbd>Q</kbd></dt><dd>Back / cancel</dd>
+    <dt><kbd>Enter</kbd></dt><dd>Menu</dd>
+    <dt><kbd>R</kbd> <kbd>F</kbd></dt><dd>X / Y buttons</dd>
+    <dt><kbd>1</kbd> <kbd>3</kbd></dt><dd>L / R shoulders</dd>
+    <dt><kbd>Tab</kbd></dt><dd>Select</dd>
+    <dt>Mouse</dt><dd>The DS touchscreen</dd>
+  </dl>
+  <p>Save states and save&#8209;file export live in the emulator&rsquo;s own bar along the bottom.</p>
+</div>
 
 <script type="module" src="js/play.js"></script>
 </body>
