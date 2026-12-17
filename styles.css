@@ -354,6 +354,10 @@ footer a:hover { color: var(--gold); }
 }
 .cta:hover { background: var(--gold); color: #140f00; }
 
+/* `hidden` must win over any display rule below (.stage and .iconbtn both set
+   display, which otherwise un-hides them before a game is loaded). */
+[hidden] { display: none !important; }
+
 /* ---- Player ---------------------------------------------------------------
    The DS stacked image is 2:3 -- much taller than it is wide. Sizing it by
    width (the obvious thing) makes it overflow every laptop screen and puts the
