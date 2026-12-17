@@ -82,6 +82,7 @@ function boot(name, bytes) {
     try { e.changeSettingOption('lockMouse', 'disabled', true); } catch {}
     silenceDefaultKeys();
     showHint();
+    if (!new URLSearchParams(location.search).has('intro')) skipIntro();
   });
 
   // Must happen before the loader runs: it decides then whether to bind touch.
@@ -101,15 +102,46 @@ function onceStarted(fn) {
   tick();
 }
 
+// Boot fluff: ~25 s of publisher logos, then a language prompt. Emulation is
+// deterministic, so the prompt is always ready at the same emulated frame
+// (measured: not yet at 1000, ready by 1300). We fast-forward to LANG_READY and
+// press A once, which confirms the highlighted flag -- the saved language, or the
+// DS default (English) on a first run -- and lands on the main menu.
+//
+// Failure is harmless by construction: pressed too early, the prompt simply stays
+// up and E still works; it can't be too late, because the prompt waits. We never
+// press twice, since a second A on the main menu would start a New Game.
+// ?intro shows the whole thing, including the language choice.
+const LANG_READY = 1450;
+async function skipIntro() {
+  const e = window.EJS_emulator, gm = e.gameManager;
+  const veil = $('#veil');
+  const vol = e.volume;
+  veil.hidden = false;
+  try { e.setVolume(0); } catch {}
+  const base = gm.getFrameNum();
+  gm.setFastForwardRatio(0);          // as fast as the machine allows (~6x here)
+  gm.toggleFastForward(1);
+  const deadline = performance.now() + 30000;
+  while (gm.getFrameNum() - base < LANG_READY && performance.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 16));
+  }
+  gm.toggleFastForward(0);
+  gm.simulateInput(0, 8, 1);
+  await new Promise((r) => setTimeout(r, 120));
+  gm.simulateInput(0, 8, 0);
+  await new Promise((r) => setTimeout(r, 700));   // let the menu fade in under the veil
+  try { e.setVolume(vol ?? 0.5); } catch {}
+  veil.hidden = true;
+}
+
 let hintTimer;
 function showHint() {
-  const h = $('#hint');
-  h.hidden = false;
-  requestAnimationFrame(() => h.classList.add('in'));
+  $('#hint').classList.add('in');
 }
 function fadeHint() {
   clearTimeout(hintTimer);
-  hintTimer = setTimeout(() => $('#hint').classList.remove('in'), 6000);
+  hintTimer = setTimeout(() => $('#hint').classList.add('quiet'), 6000);
 }
 
 function wireChrome() {
