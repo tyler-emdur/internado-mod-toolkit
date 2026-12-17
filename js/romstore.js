@@ -16,13 +16,19 @@ function open() {
   });
 }
 
+// Resolve only once the TRANSACTION commits, not when the request succeeds. A
+// write's request can succeed while the transaction is still in flight; if the page
+// then navigates (the editor goes straight to /play), the browser aborts it and the
+// 64 MB build silently never lands.
 function tx(mode, fn) {
   return open().then((db) => new Promise((resolve, reject) => {
     const t = db.transaction(STORE, mode);
     const req = fn(t.objectStore(STORE));
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-    t.oncomplete = () => db.close();
+    let result;
+    req.onsuccess = () => { result = req.result; };
+    t.oncomplete = () => { db.close(); resolve(result); };
+    t.onerror = () => { db.close(); reject(t.error || req.error); };
+    t.onabort = () => { db.close(); reject(t.error || new Error('storage transaction aborted')); };
   }));
 }
 

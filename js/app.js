@@ -1,6 +1,6 @@
 import { parseRom, readFile, fileCapacity, patchFileInPlace } from './nds.js';
 import { parseLangDb, buildLangDb, measure, LANGUAGES } from './langdb.js';
-import { putRom } from './romstore.js';
+import { putRom, getRom } from './romstore.js';
 
 const EXPECTED_CODE = 'BOAP';
 const STORE_KEY = 'internado-edits-v1';
@@ -42,11 +42,14 @@ function setStatus(msg, kind = '') {
   n.className = `status ${kind}`;
 }
 
-async function loadRom(file) {
+// One ROM per device, shared with the player: a ROM dropped here is remembered for
+// /play, and a ROM already remembered by /play loads here without asking again.
+async function loadRom(file, { remember = true } = {}) {
   setStatus(`Reading ${file.name}\u2026`);
   try {
     const buf = new Uint8Array(await file.arrayBuffer());
     const rom = parseRom(buf);
+    if (remember) putRom('original', file.name, buf).catch(() => {});
 
     const re = /_?Lang_DB\.([A-Z]{2})$/;
     const map = new Map();
@@ -323,6 +326,10 @@ function init() {
   });
 
   if (editCount()) setStatus(`${editCount()} saved edit(s) restored \u2014 load a ROM to continue.`, 'ok');
+
+  getRom('original')
+    .then((rec) => rec && loadRom(new File([rec.bytes], rec.name), { remember: false }))
+    .catch(() => {});
 }
 
 init();
