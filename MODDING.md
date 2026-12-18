@@ -20,14 +20,29 @@ Edits are kept in your browser between visits. Nothing is ever uploaded.
 | Area | Status | Where |
 |---|---|---|
 | All dialogue, menus, UI text (25 tables × 7 languages) | Working, in the browser and CLI | `js/langdb.js`, `tools/langdb.py` |
-| Quest scripts (Lua 5.1 bytecode, `.luab`, 275 files) | Located and documented, no editor yet | `docs/FORMATS.md` |
-| 2D art (NCGR/NCLR/NCER/NSCR) | Located, no editor yet | `docs/FORMATS.md` |
-| 3D models, audio, fonts | Located, no editor yet | `docs/FORMATS.md` |
+| Game logic: who you play, where you start, quests, NPCs, items, doors (275 Lua scripts) | Working from the CLI: decompile, write plain Lua, put back | `tools/gamekit.py`, [docs/ENGINE.md](docs/ENGINE.md) |
+| Dialog structure (who says what, choices) | Decoded, read-only | `tools/sxdt.py` |
+| Room layouts (`.cob`) | Names known, layout not decoded | [docs/ENGINE.md §6](docs/ENGINE.md) |
+| 2D art, 3D models, audio, fonts | Standard Nitro formats, no editor yet | `docs/FORMATS.md` |
 
-The rule every patch follows: a file is rewritten **inside its existing slot** in
-the ROM, so the header, file table and every other file stay byte-identical.
-That's what makes patches small, safe and shareable. A change that doesn't fit
-its slot is refused rather than shuffling the ROM around.
+Start with [docs/ENGINE.md](docs/ENGINE.md). It covers how the game runs, all 91
+engine functions, every quest, room, character and item, the hidden debug room,
+and recipes.
+
+### Changing the game's logic
+
+```bash
+python tools/gamekit.py scripts game.nds scripts/   # every script as readable Lua
+# write your version of one, e.g. my_c1q1.lua (plain Lua source)
+python tools/gamekit.py put game.nds modded.nds C1_Q1.luab=my_c1q1.lua
+```
+
+The engine compiles Lua source itself, so no `luac` is needed. Replace whole
+files, and keep each quest's `EVT_` list in the same order.
+
+Text patches are written **inside each file's existing slot**. Script
+replacements can grow, so a file that no longer fits is moved to the end of the
+ROM and its table entry updated. Both kinds have been booted and checked.
 
 ## Code map
 
@@ -37,6 +52,8 @@ its slot is refused rather than shuffling the ROM around.
 | `js/langdb.js` | Parses and rebuilds the game's string tables |
 | `js/app.js` | The editor page |
 | `js/play.js` | The player page: emulator setup, intro skip, fullscreen |
+| `tools/gamekit.py` | CLI: decompile scripts, dump dialogs, list the engine API, put files back |
+| `tools/ndsrom.py`, `luab.py`, `decompile.py`, `sxdt.py`, `blz.py` | ROM files, Lua bytecode, decompiler, data tables, ARM9 unpacking |
 | `js/keys.js` | Keyboard → DS buttons (WASD, E, Q…). Change bindings in `BINDINGS` |
 | `js/stylus.js` | Mouse → DS touchscreen |
 | `js/romstore.js` | Keeps the ROM and the latest patched build in IndexedDB |

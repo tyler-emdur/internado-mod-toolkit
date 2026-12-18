@@ -60,44 +60,17 @@ Chapter 0 quest 0 is not part of the game. Its 40 strings are a test harness:
 - `Do you want a mulitpass?` → `Normal lock` / `Unlock all`
 - `Day or Night?` → `Day` / `Night`
 
-Whether the Lua that drives it is still reachable in the retail build is unconfirmed.
+It is reachable: see [ENGINE.md §7](ENGINE.md#7-the-debug-room-idbug).
 
 ---
 
-## `*.luab` — quest scripts (readable, not yet editable)
+## `*.luab` — scripts (readable and editable)
 
-275 files of **Lua 5.1 bytecode**. Header `1B 4C 75 61 51`, little-endian,
-4-byte int / size_t / Instruction, 8-byte `lua_Number`.
-
-The compiler left original source paths in: `@C1_Q1\ELETR.lua`.
-
-Entry points are `OnInit`, `OnInteract`, `OnEnter`. The engine API, by call count
-across all 275 scripts:
-
-| Calls | Function | |
-|------:|----------|---|
-| 567 | `StartDialog` | open a conversation by id |
-| 513 | `IsEventReached` | test a quest flag |
-| 290 | `SetInteractionEnable` | turn a hotspot on/off |
-| 273 | `ReachEvent` | set a quest flag |
-| 127 | `SpawnCharacter` | place an NPC |
-| 117 | `SetVisible` | |
-| 93 | `SetPlayerSpawn` | |
-| 76 | `TraverseCurrentPortal` | move between rooms |
-| 76 | `StartInteraction` | |
-| 66 | `AddHelper` | |
-| 64 | `SetFollowedCharacter` | |
-| 60 | `FollowPath` | |
-| 54 | `WaitEndOfMove` | |
-| 54 | `HasItem` | |
-| 52 | `SetControlledCharacter` | |
-| 48 | `RemoveHelper` | |
-| 44 | `ScenaricFade` | |
-| 38 | `AddItemWithMessage` | |
-
-To edit: decompile with [unluac](https://sourceforge.net/projects/unluac/) (needs a
-JRE), then recompile with a `luac` 5.1 built for the same word sizes — 32-bit
-`int`/`size_t`/`Instruction` and 8-byte doubles. Untested so far.
+275 files of Lua 5.1 bytecode (32-bit int/size_t/Instruction, 8-byte numbers).
+The engine also loads **plain Lua source** stored under the same name, so edits
+need no compiler. `tools/gamekit.py scripts` decompiles them all; `put` writes
+replacements back. The full engine API, hooks, quests and rooms are in
+[ENGINE.md](ENGINE.md).
 
 ---
 

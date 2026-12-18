@@ -50,7 +50,15 @@ python tools/langdb.py dump game.nds Lang_DB.UK out.csv
 python tools/langdb.py patch game.nds Lang_DB.UK out.csv modded.nds
 ```
 
-Patches are applied **in place**: each file keeps the exact byte range it already occupies,
+`tools/gamekit.py` covers the game's logic and data: decompile every script, dump
+every conversation, list the engine API, and put replacement files back.
+
+```bash
+python tools/gamekit.py scripts game.nds scripts/
+python tools/gamekit.py put game.nds modded.nds C1_Q1.luab=my_c1q1.lua
+```
+
+Text patches are applied **in place**: each file keeps the exact byte range it already occupies,
 so the header, file allocation table and every other file are left untouched.
 
 ## Status
@@ -64,7 +72,11 @@ screen through the menus and intro into free movement.
 Known issue: the mouse-as-stylus registers its first tap per session and then stops.
 The keyboard covers everything tested so far; see docs/FORMATS.md.
 
-Not yet: graphics, 3D, audio, the compiled Lua, the `.cob` scene files, and netplay.
+Working: reading and rewriting the game's logic. All 275 Lua scripts decompile,
+and the engine runs plain Lua source put back in their place, verified in the
+emulator. See [docs/ENGINE.md](docs/ENGINE.md) for the full map of the game.
+
+Not yet: graphics, 3D, audio, the `.cob` room layouts, and netplay.
 See [docs/FORMATS.md](docs/FORMATS.md) for what is known about each.
 
 ## Licence
