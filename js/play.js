@@ -1,6 +1,7 @@
 import { putRom, getRom, delRom } from './romstore.js';
 import { claimTouchSupport, attachStylus } from './stylus.js';
 import { attachKeys, silenceDefaultKeys } from './keys.js';
+import { attachChaos } from './chaos.js';
 
 const $ = (s) => document.querySelector(s);
 // DeSmuME boots this game from a high-level BIOS. melonDS is more accurate but
@@ -82,7 +83,9 @@ function boot(name, bytes) {
     try { e.changeSettingOption('lockMouse', 'disabled', true); } catch {}
     silenceDefaultKeys();
     showHint();
-    if (!new URLSearchParams(location.search).has('intro')) skipIntro();
+    // The sandbox's clock starts once the player is actually at the menu.
+    if (new URLSearchParams(location.search).has('intro')) chaos.arm();
+    else skipIntro().finally(() => chaos.arm());
   });
 
   // Must happen before the loader runs: it decides then whether to bind touch.
@@ -144,7 +147,12 @@ function fadeHint() {
   hintTimer = setTimeout(() => $('#hint').classList.add('quiet'), 6000);
 }
 
+let chaos = { arm() {} };
+
 function wireChrome() {
+  // Before attachKeys: keys.js swallows the game keys, and the sandbox needs to
+  // see WASD for steering while gliding.
+  chaos = attachChaos();
   attachKeys({ onFirstInput: fadeHint });
 
   const fs = $('#fullscreen');
