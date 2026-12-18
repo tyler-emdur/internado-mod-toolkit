@@ -23,8 +23,8 @@ export const BINDINGS = {
   KeyF: Y,
   Enter: START,
   Tab: SELECT,
-  KeyZ: L,
-  KeyC: R,   // the number keys belong to the sandbox item bar (js/chaos.js)
+  Digit1: L,
+  Digit3: R,
 };
 
 const MIN_HOLD = 70;
