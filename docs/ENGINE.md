@@ -129,7 +129,7 @@ anywhere; the debug room uses it), `QuestUp()`, `ChapterUp()`, `GetChapter()`,
 - `SetPlayerSpawn(room, point)` (**verified**). Takes effect on the next room
   load.
 - `TeleportPlayerTo(point)` within the current room.
-- `SpawnCharacter(char, point)`, `UnSpawnCharacter(char)`.
+- `SpawnCharacter(char, point)` (**verified**), `UnSpawnCharacter(char)`.
 - `GotoPosition(char, point)`, `GotoPositionPlayable(char, point[, bool])`.
 - `FollowPath(char, path, Once|Loop|Patrol[, bool])`,
   `FollowPathPlayable(char, path, mode[, bool])`.
@@ -286,7 +286,7 @@ Two more rooms, `EBRDC` and `EPTHC`, have empty scripts and no layout or
 model: they were cut. **Thirteen rooms are built but no quest ever scripts them**: extra dorm rooms,
 two classrooms, Fermin's room, the service room and others. Their doors are
 switched off per quest (`SetInteractionEnable("PZ_IBYRA_A1", false)`).
-Switching them back on (or `NoLock(true)`) opens real, furnished rooms.
+Switching them back on (or `NoLock(true)`) opens real, furnished rooms. **Verified** for `IBYRA`: you can spawn there, and its door works. See [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ### Names inside a room (`.cob`)
 
@@ -404,7 +404,7 @@ ELI.NoLock(true)
 ELI.AddItem(DebugRoom)                 -- then ELETR's door enables itself
 
 -- People where they never are
-ELI.SpawnCharacter(SantaClaus, "TR_Carolina01")     -- read, not yet seen in-game
+ELI.SpawnCharacter(Hector, "TR_Carolina01")         -- verified (only the model: the dialog speaker stays)
 ELI.FollowPath(Hector, "Path_Alfonso_Enter", Loop)   -- paths are per room
 ```
 
